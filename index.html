@@ -2731,6 +2731,321 @@
 
     /**
      * =========================================================================
+     * 1D. AUDIT FIXES (post-processing): Latinica/Ćirilica typo, wording and
+     * tip corrections, filler/duplicate removal, new targeted exercises,
+     * missing Unit 7 lesson.
+     * =========================================================================
+     */
+    (function applyAuditFixes() {
+      const L2C = { a:'а',b:'б',v:'в',g:'г',d:'д',đ:'ђ',e:'е',ž:'ж',z:'з',i:'и',j:'ј',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',r:'р',s:'с',t:'т',ć:'ћ',u:'у',f:'ф',h:'х',c:'ц',č:'ч',š:'ш' };
+      function toCyr(s) {
+        let o = '';
+        for (let i = 0; i < s.length; i++) {
+          const c = s[i], lo = c.toLowerCase(), two = s.slice(i, i + 2).toLowerCase();
+          let m = null, adv = 0;
+          if (two === 'lj') { m = 'љ'; adv = 1; } else if (two === 'nj') { m = 'њ'; adv = 1; } else if (two === 'dž') { m = 'џ'; adv = 1; } else if (L2C[lo]) m = L2C[lo];
+          if (m === null) { o += c; continue; }
+          o += c !== lo ? m.toUpperCase() : m; i += adv;
+        }
+        return o;
+      }
+      const SUBS = [
+        ['Prijetelju', 'Prijatelju'],
+        ['Dva kafea ili tri piva', 'Dve kafe ili tri piva'], ['Два кафеа или три пива', 'Две кафе или три пива'], ['Dva kafea', 'Dve kafe'], ['Два кафеа', 'Две кафе'],
+        ['Meni, molim', 'Jelovnik, molim vas'], ['Мени, молим', 'Јеловник, молим вас'],
+        ['Mnogo je dobro', 'Veoma je dobro'], ['Много је добро', 'Веома је добро'],
+        ['Čim budeš stigao, pozovi me', 'Čim budeš imao vremena, javi mi se'], ['Чим будеш стигао, позови ме', 'Чим будеш имао времена, јави ми се'],
+        ['stigao, pozovi me', 'imao vremena, javi mi se'], ['стигао, позови ме', 'имао времена, јави ми се'],
+        ['As soon as you arrive, call me (male)', 'As soon as you have time, let me know (male)'], ['budeš stigao', 'budeš imao'],
+        ['Ko zove, molim?', 'Ko je, molim?'], ['Ко зове, молим?', 'Ко је, молим?'], ['Ko zove?', 'Ko je?'], ['Ко зове?', 'Ко је?'],
+        ['Šta zove, molim?', 'Ko zoveš, molim?'], ['Шта зове, молим?', 'Ко зовеш, молим?'], ['Gde zove, molim?', 'Ko zovem, molim?'], ['Где зове, молим?', 'Ко зовем, молим?'],
+        ['Kad zove, molim?', 'Ko zovu, molim?'], ['Кад зове, молим?', 'Ко зову, молим?'],
+        ['I work starting Monday / since Monday', 'I have been working since Monday'],
+        ['Jednu kafu molim', 'Jednu kafu, molim'], ['Једну кафу молим', 'Једну кафу, молим'], ['Jednu kartu molim', 'Jednu kartu, molim'], ['Једну карту молим', 'Једну карту, молим'],
+        ['Račun molim', 'Račun, molim'], ['Рачун молим', 'Рачун, молим'], ['Izvinite molim', 'Izvinite, molim'], ['Извините молим', 'Извините, молим'],
+        ['Govorite polako molim', 'Govorite polako, molim'], ['Говорите полако молим', 'Говорите полако, молим'],
+        ['dvadeset dece', 'dvoje deca'], ['двадесет деце', 'двоје деца'],
+        ['Ne brini se ne', 'Nemoj da brini'], ['Не брини се не', 'Немој да брини'], ['Nemoj da brinula', 'Nemoj brineš'], ['Немој да бринула', 'Немој бринеш'],
+        ['otišal', 'otišli'], ['отишал', 'отишли'], ['(male speaker)', '(male)'],
+      ];
+      const RX = [
+        [/politely say (.)Don.t worry(.) in Serbian\?/, 'say $1Don’t worry$2 (informal) in Serbian?'],
+        [/Passive participle agreeing with feminine .rezervacija.:/, 'Choose the correct passive participle:'],
+      ];
+      const fixStr = (s) => { for (const [a, b] of SUBS) if (s.includes(a)) s = s.split(a).join(b); for (const [r, b] of RX) s = s.replace(r, b); return s; };
+      const walk = (o) => {
+        if (Array.isArray(o)) o.forEach((v, i) => { if (typeof v === 'string') o[i] = fixStr(v); else walk(v); });
+        else if (o && typeof o === 'object') for (const k in o) { const v = o[k]; if (typeof v === 'string') o[k] = fixStr(v); else walk(v); }
+      };
+      walk(CURRICULUM);
+
+      // ---- Corrected rule explanations ----
+      const TIPS = [
+        [/Future II \("budem|After "kad" or "ako"|"Čim" (means|\(as soon)/, 'Future II (budem + l-participle) appears in kad/ako/čim clauses for an action that will be finished before the main action. It is most natural with imperfective verbs (imati, raditi) and biti; perfective verbs normally take the plain present: Kad stignem, javiću se.'],
+        [/ne bude" is used rather/, '"Ako ne bude kiše": "bude" is the present of perfective "biti" in a future condition. "Ako nema kiše" is also acceptable; "bude" stresses the future.'],
+        [/Masculine names take|Possessive adjectives from "-a"/, 'Possessives are built from the owner: -ov/-ev after consonants (Markov), -in after nouns in -a (Anin, mamin, tatin, even for men). The ending then agrees with the thing owned: Anin brat, Anina sestra, Anino dete.'],
+        [/Because "pismo"/, '"Pismo" is neuter, so the possessive takes -o: mamino pismo.'],
+        [/Collective numerals/, 'Collective numerals (dvoje, troje, četvoro) go with deca/dete, plural-only nouns (dvoja vrata) and mixed-gender groups. "Dva deteta" is also correct, but "dve dece" is not.'],
+        [/Final "-l"/, 'Word-final -l becomes -o in the masculine l-participle (bio, otišao) and in some nouns (posao, posla). The l returns before endings: ona je bila, posla.'],
+        [/"Nemoj da \+ present"/, 'Negative commands: "nemoj da + present" (informal: Nemoj da brineš), "nemojte da" (formal/plural), or "ne + imperfective imperative" (Ne brini).'],
+        [/^\[[^\]]+\] Sibilarization/, 'Before -i (dative/locative of -a nouns), k→c, g→z, h→s: knjiga → o knjizi, ruka → u ruci.'],
+        [/vocative case (for|when)|Serbian uses the vocative/, 'The vocative addresses people: Petar → Petre, Ana → Ano, majka → majko, prijatelj → prijatelju; names in -o (Marko) stay the same.'],
+      ];
+      const fixTip = (e) => { if (!e.tip) return; for (const [r, t] of TIPS) if (r.test(e.tip)) { e.tip = t; return; } };
+
+      // ---- Remove filler / duplicates, replace stock distractors ----
+      const ORIG = { 'u1-l1': 6, 'u1-l2': 7, 'u1-l3': 6, 'u2-l1': 6, 'u2-l2': 6, 'u2-l3': 6, 'u3-l1': 6, 'u3-l2': 6, 'u3-l3': 6 };
+      const FILL = /^(Foundations|Core Grammar|Advanced Structures) \(/;
+      const STOCK = new Set(['We are leaving tomorrow morning', 'The store is closed on Sundays', 'I forgot my keys at home', 'Dobro jutro svima', 'Koliko košta karta?', 'Vidimo se sutra', 'Ne znam gde je stanica', 'Hvala na pomoći', 'Može još jedna voda', 'Nije loše', 'Sve je spremno', 'Zdravo prijatelju', 'Dobar dan svima', 'Laku noć i prijatno']);
+      const sr = (e) => e.serbian || e.targetSerbian || {};
+      CURRICULUM.forEach((u) => {
+        const pool = [];
+        u.lessons.forEach((l) => l.exercises.forEach((e) => { const s = sr(e); if (s.lat && s.en && !pool.some((p) => p.lat === s.lat)) pool.push(s); }));
+        const seen = new Set();
+        u.lessons.forEach((l) => {
+          let ex = ORIG[l.id] ? l.exercises.slice(0, ORIG[l.id]) : l.exercises.filter((e) => !FILL.test(e.tip || ''));
+          const cnt = {};
+          ex = ex.filter((e) => {
+            const s = sr(e), c = e.options && e.options.find((o) => o.id === e.correctOptionId);
+            if (e.type === 'fill_in_blank' && c && c.lat.trim() === (s.lat || '').trim()) return false;
+            if (e.type === 'multiple_choice' && c && e.tip && c.lat === e.tip.replace(/^\[[^\]]+\]\s*/, '')) return false;
+            const k = (e.prompt || '') + '|' + (c ? c.lat : '');
+            if (seen.has(k)) return false;
+            seen.add(k); cnt[s.lat] = (cnt[s.lat] || 0) + 1;
+            return cnt[s.lat] <= 3;
+          });
+          ex.forEach((e) => {
+            fixTip(e);
+            if (!e.options || e.type === 'fill_in_blank') return;
+            const c = e.options.find((o) => o.id === e.correctOptionId), s = sr(e), eng = c.lat === c.cyr;
+            const used = new Set(e.options.map((o) => o.lat));
+            let k = 0;
+            e.options.forEach((o) => {
+              if (o.id === e.correctOptionId || !STOCK.has(o.lat)) return;
+              for (let t = 0; t < pool.length; t++) {
+                const p = pool[(k++ * 5 + 1) % pool.length], txt = eng ? p.en : p.lat;
+                if (p.lat === s.lat || used.has(txt)) continue;
+                used.add(txt); o.lat = txt; o.cyr = eng ? txt : p.cyr; if ('en' in o) o.en = eng ? txt : ''; break;
+              }
+            });
+          });
+          l.exercises = ex;
+        });
+      });
+
+      // ---- Targeted repairs ----
+      const byId = (id) => { for (const u of CURRICULUM) for (const l of u.lessons) for (const e of l.exercises) if (e.id === id) return e; };
+      const blank = (b, a) => ({ blankBefore: { lat: b, cyr: toCyr(b) }, blankAfter: { lat: a, cyr: toCyr(a) } });
+      let e = byId('u2-l1-e4');
+      if (e) { e.prompt = 'Complete the phrase: "Domaći ___" (homemade tea)'; e.serbian = { lat: 'Domaći čaj', cyr: 'Домаћи чај', en: 'Homemade tea', hint: '"Čaj" (чај) is masculine, so it takes "domaći".' }; Object.assign(e, blank('Domaći', '')); e.tip = '"Čaj" is masculine, so the adjective is "domaći" (not "domaća"). Compare "domaća kafa".'; }
+      e = byId('u3-l3-e4');
+      if (e) { e.serbian = { lat: 'Brzi voz', cyr: 'Брзи воз', en: 'Fast train', hint: 'Voz is masculine.' }; Object.assign(e, blank('Brzi', '')); }
+      ['u2-l2-e4', 'u3-l1-e4'].forEach((id) => { const x = byId(id); if (x && x.blankAfter && /^[?!.]$/.test(x.blankAfter.lat)) Object.assign(x, blank(x.blankBefore.lat, '')); });
+
+      // ---- Missing Unit 7 lesson ----
+      const u7 = CURRICULUM.find((u) => u.number === 7);
+      if (u7 && !u7.lessons.some((l) => l.id === 'u7-l2')) u7.lessons.splice(1, 0, { id: 'u7-l2', title: 'Genitive: Quantities & Negation', description: 'Say what you lack, how much you want, and where you come from', xpReward: 25, exercises: [] });
+
+      // ---- New targeted exercises: [lesson, prompt, before, answer, after, wrongs, English, tip] ----
+      const NEW = [
+        ['u6-l1', 'Complete: "I see the house"', 'Vidim', 'kuću', '', ['kuća', 'kući'], 'I see the house', 'Feminine -a nouns take -u in the accusative.'],
+        ['u6-l1', 'Complete: "I have a sister"', 'Imam', 'sestru', '', ['sestra', 'sestre'], 'I have a sister', 'Direct object of "imati" is accusative: sestru.'],
+        ['u6-l1', 'Complete: "I see a dog"', 'Vidim', 'psa', '', ['pas', 'pasa'], 'I see a dog', 'Animate masculine nouns take accusative = genitive; "pas" loses its fleeting a: psa.'],
+        ['u6-l1', 'Complete: "I like music"', 'Volim', 'muziku', '', ['muzika', 'muzike'], 'I like music', 'Accusative of -a nouns ends in -u.'],
+        ['u7-l2', 'Complete: "There is no water"', 'Nema', 'vode', '', ['voda', 'vodu'], 'There is no water', '"Nema" takes the genitive.'],
+        ['u7-l2', 'Complete: "Give me a little bread"', 'Dajte mi malo', 'hleba', '', ['hleb', 'hlebu'], 'Give me a little bread', 'Quantity words (malo, mnogo, čaša) take the genitive.'],
+        ['u7-l2', 'Complete: "A glass of water"', 'Čaša', 'vode', '', ['voda', 'vodu'], 'A glass of water', 'Containers and quantities take the genitive.'],
+        ['u7-l2', 'Complete: "I have no time"', 'Nemam', 'vremena', '', ['vreme', 'vremenu'], 'I have no time', 'Negated "imati" takes the genitive.'],
+        ['u7-l2', 'Complete: "I am coming from a friend’s"', 'Dolazim od', 'prijatelja', '', ['prijatelj', 'prijatelju'], 'I am coming from a friend', '"Od" takes the genitive.'],
+        ['u7-l2', 'Complete: "Coffee without milk"', 'Kafa bez', 'mleka', '', ['mleko', 'mlekom'], 'Coffee without milk', '"Bez" takes the genitive.'],
+        ['u12-l1', 'Complete: "I will buy a ticket"', 'Ja', 'ću', 'kupiti kartu', ['ćeš', 'ćete'], 'I will buy a ticket', 'Future = short form of "hteti" (ću, ćeš, će…) + infinitive.'],
+        ['u12-l1', 'Complete: "Will you come tomorrow?"', 'Hoćeš li', 'doći', 'sutra?', ['došao', 'dođem'], 'Will you come tomorrow?', 'In questions: hoćeš li + infinitive.'],
+        ['u12-l1', 'Complete: "We won’t be late"', 'Mi', 'nećemo', 'kasniti', ['nećeš', 'nemamo'], 'We won’t be late', 'Negative future: neću, nećeš, neće, nećemo, nećete, neće.'],
+        ['u12-l1', 'Complete: "What will you do tonight?"', 'Šta', 'ćeš', 'raditi večeras?', ['ćemo', 'ću'], 'What will you do tonight?', '"Ćeš" is the 2nd person singular of the future clitic.'],
+        ['u12-l2', 'Complete: "I will come tomorrow"', 'Doći', 'ću', 'sutra', ['sam', 'ćemo'], 'I will come tomorrow', 'When the infinitive comes first, the clitic follows it: doći ću.'],
+        ['u15-l2', 'Complete: "This is the best coffee in town"', 'Ovo je', 'najbolja', 'kafa u gradu', ['bolja', 'dobra'], 'This is the best coffee in town', 'Superlative = naj- + comparative, agreeing with "kafa" (f.).'],
+        ['u15-l2', 'Complete: "She is the oldest in the family"', 'Ona je', 'najstarija', 'u porodici', ['starija', 'najstariji'], 'She is the oldest in the family', 'Feminine superlative: najstarija.'],
+        ['u15-l2', 'Complete: "This train is faster than the bus"', 'Ovaj voz je', 'brži', 'od autobusa', ['brz', 'najbrži'], 'This train is faster than the bus', 'Comparative + "od" + genitive.'],
+        ['u17-l1', 'Complete: "The woman who works here is my sister"', 'Žena', 'koja', 'radi ovde je moja sestra', ['koji', 'koje'], 'The woman who works here is my sister', '"Koja" agrees with feminine "žena".'],
+        ['u17-l1', 'Complete: "The book that I am reading is excellent"', 'Knjiga', 'koju', 'čitam je odlična', ['koja', 'koji'], 'The book that I am reading is excellent', '"Koju" is accusative: the book is the object of "čitam".'],
+        ['u17-l1', 'Complete: "I am staying home because it is raining"', 'Ostajem kod kuće', 'jer', 'pada kiša', ['iako', 'da'], 'I am staying home because it is raining', '"Jer" = because; "iako" = although.'],
+        ['u18-l1', 'Complete: "What is your name?"', 'Kako', 'se', 'zoveš?', ['sam', 'ću'], 'What is your name?', 'Reflexive verbs use "se": zvati se.'],
+        ['u18-l1', 'Complete: "I wash up every morning"', 'Umivam', 'se', 'svako jutro', ['te', 'mu'], 'I wash up every morning', 'Reflexive: umivati se.'],
+        ['u18-l1', 'Complete: "Smoking is not allowed here"', 'Ovde', 'se', 'ne puši', ['sam', 'je'], 'No smoking here', 'Impersonal "se" + 3rd person singular.'],
+        ['u21-l1', 'Complete (female speaker): "When I have time, I will get in touch"', 'Kad budem', 'imala', 'vremena, javiću se', ['imao', 'imali'], 'When I have time (female)', 'Future II agrees with the speaker: imao (m.), imala (f.).'],
+        ['u21-l2', 'Complete: "While I am waiting, I will read a book"', 'Dok', 'budem', 'čekao, čitaću knjigu', ['sam', 'ću'], 'While I am waiting, I will read a book (male)', '"Dok" also takes Future II for an ongoing future action.'],
+        ['u21-l2', 'Complete: "As soon as I arrive, I will call you"', 'Čim', 'stignem,', 'pozvaću te', ['stigao', 'stižeš'], 'As soon as I arrive, I will call you', 'A perfective verb takes the plain present after "čim".'],
+        ['u22-l3', 'Complete: "Three children"', '', 'Troje', 'dece', ['Tri', 'Trojica'], 'Three children', 'Collective numeral with "deca".'],
+        ['u22-l3', 'Complete: "There are four children in the room"', 'U sobi je', 'četvoro', 'dece', ['četiri', 'četvorica'], 'There are four children in the room', 'Collective numerals take a singular verb: je.'],
+        ['u23-l2', 'Complete (habit): "Drink water every day"', '', 'Pij', 'vodu svaki dan', ['Popij', 'Pijem'], 'Drink water every day', 'Habits and ongoing activity take the imperfective imperative.'],
+        ['u23-l2', 'Complete (one finished act): "Take the medicine before bed"', '', 'Popij', 'lek pre spavanja', ['Pij', 'Piješ'], 'Take the medicine before bed', 'A single completed act takes the perfective imperative.'],
+        ['u23-l2', 'Complete: "Don’t open the window"', 'Ne', 'otvaraj', 'prozor', ['otvori', 'otvaram'], 'Don’t open the window', 'Negative commands prefer the imperfective: ne otvaraj.'],
+        ['u24-l2', 'Complete: "I am going to Dad’s"', 'Idem kod', 'oca', '', ['otca', 'otac'], 'I am going to Dad’s', 'Fleeting a: otac → oca.'],
+        ['u24-l2', 'Complete: "There is no meeting today"', 'Nema', 'sastanka', 'danas', ['sastanak', 'sastanku'], 'There is no meeting today', 'Fleeting a: sastanak → sastanka.'],
+        ['u24-l3', 'Call out to Petar:', '', 'Petre,', 'dođi ovamo!', ['Petar,', 'Petra,'], 'Petar, come here!', 'Vocative of Petar is Petre.'],
+        ['u24-l3', 'Call out to Ana:', '', 'Ano,', 'dođi ovamo!', ['Ana,', 'Anu,'], 'Ana, come here!', 'Vocative of -a names ends in -o.'],
+        ['u25-l3', 'Complete: "The doors are closed at ten"', 'Vrata su', 'zatvorena', 'u deset', ['zatvoren', 'zatvoreno'], 'The doors are closed at ten', '"Vrata" is a plural neuter noun, so the participle ends in -a.'],
+        ['u25-l3', 'Complete: "The window is open"', 'Prozor je', 'otvoren', '', ['otvorena', 'otvoreno'], 'The window is open', 'Masculine "prozor" takes the bare participle.'],
+      ];
+      const lessonById = (id) => { for (const u of CURRICULUM) for (const l of u.lessons) if (l.id === id) return l; };
+      const counters = {};
+      NEW.forEach(([lid, prompt, b, a, af, wr, en, tip]) => {
+        const l = lessonById(lid); if (!l) return;
+        const full = [b, a, af].filter(Boolean).join(' ');
+        counters[lid] = (counters[lid] || 0) + 1;
+        l.exercises.push({ id: lid + '-n' + counters[lid], type: 'fill_in_blank', prompt,
+          serbian: { lat: full, cyr: toCyr(full), en, hint: tip },
+          blankBefore: { lat: b, cyr: toCyr(b) }, blankAfter: { lat: af, cyr: toCyr(af) },
+          options: [a, ...wr].map((t, i) => ({ id: 'f' + (i + 1), lat: t, cyr: toCyr(t) })), correctOptionId: 'f1', tip });
+      });
+      // ---- Repairs from re-audit ----
+      let r = byId('u2-l3-e6'); if (r && r.bank) { const w = r.bank.find((b) => b.lat === 'Mnogo'); if (w) { w.lat = 'Veoma'; w.cyr = 'Веома'; } }
+      r = byId('u10-l1-e7');
+      if (r) { r.prompt = 'With numbers 2, 3, 4 ("two coffees"): Dve ___.'; r.serbian = { lat: 'Dve kafe', cyr: 'Две кафе', en: 'Two coffees', hint: '"Kafa" is feminine: 2–4 take dve + genitive singular.' }; Object.assign(r, blank('Dve', '')); r.options = ['kafe', 'kafa', 'kafu'].map((t, i) => ({ id: 'f' + (i + 1), lat: t, cyr: toCyr(t) })); r.correctOptionId = 'f1'; }
+
+      // ---- Enrichment: word-bank and reverse-translation drills built from each unit's own phrases ----
+      const clean = (t) => /^[\p{L}]+$/u.test(t);
+      CURRICULUM.forEach((u) => {
+        const phr = [];
+        u.lessons.forEach((l) => l.exercises.forEach((x) => { const s = sr(x); if (s.lat && s.cyr && s.en && s.lat.split(' ').length === s.cyr.split(' ').length && !phr.some((q) => q.lat === s.lat)) phr.push(s); }));
+        u.lessons.forEach((l) => {
+          const own = [], have = new Set(l.exercises.map((x) => x.prompt));
+          l.exercises.forEach((x) => { const s = sr(x); if (s.lat && s.en && s.lat.split(' ').length >= 2 && !own.some((q) => q.lat === s.lat)) own.push(s); });
+          let n = 0;
+          own.slice(0, 3).forEach((ph, pi) => {
+            const lt = ph.lat.split(' '), ct = ph.cyr.split(' ');
+            if (lt.length < 2 || lt.length > 7 || lt.length !== ct.length) return;
+            const others = phr.filter((q) => q.lat !== ph.lat);
+            const extra = [];
+            others.forEach((q) => q.lat.split(' ').forEach((t, i) => { const c = q.cyr.split(' ')[i]; if (clean(t) && c && !lt.some((w) => w.toLowerCase() === t.toLowerCase()) && !extra.some((z) => z.lat.toLowerCase() === t.toLowerCase())) extra.push({ lat: t.toLowerCase(), cyr: c.toLowerCase() }); }));
+            const pr1 = 'Translate to Serbian: "' + ph.en + '"';
+            if (!have.has(pr1)) {
+              const bank = lt.map((t, i) => ({ id: 'w' + (i + 1), lat: t, cyr: ct[i] }));
+              [extra[(pi * 3) % Math.max(extra.length, 1)], extra[(pi * 3 + 7) % Math.max(extra.length, 1)]].forEach((d) => { if (d && !bank.some((b) => b.lat === d.lat)) bank.push({ id: 'w' + (bank.length + 1), lat: d.lat, cyr: d.cyr }); });
+              l.exercises.push({ id: l.id + '-g' + (++n), type: 'word_bank', prompt: pr1, direction: 'en_to_sr', targetSerbian: { lat: ph.lat, cyr: ph.cyr, en: ph.en, hint: ph.hint || '' }, bank, correctSequence: lt.map((t, i) => 'w' + (i + 1)), tip: ph.hint || 'Build the sentence word by word.' });
+            }
+            const pr2 = 'How do you say "' + ph.en + '" in Serbian?';
+            if (!have.has(pr2) && others.length >= 3) {
+              const wr = []; for (let k = 0; wr.length < 3 && k < others.length; k++) { const q = others[(pi * 4 + k * 3) % others.length]; if (!wr.includes(q) && q.en !== ph.en) wr.push(q); }
+              if (wr.length === 3) {
+                const opts = [ph, ...wr].map((q, i) => ({ id: 'opt' + (i + 1), lat: q.lat, cyr: q.cyr, en: '' }));
+                l.exercises.push({ id: l.id + '-g' + (++n), type: 'multiple_choice', prompt: pr2, serbian: { lat: ph.lat, cyr: ph.cyr, en: ph.en, hint: ph.hint || '' }, options: opts, correctOptionId: 'opt1', tip: ph.hint || '"' + ph.lat + '" = ' + ph.en + '.' });
+              }
+            }
+          });
+        });
+      });
+      // ---- New units 26–30, placed after Unit 3 in the path ----
+      const NU = [
+        ['Numbers & Time', 'Count, tell your age, name the days and ask the time', [
+          ['Numbers 1–10', 'Count and say how many', [['Jedan', 'One'], ['Dva', 'Two'], ['Tri', 'Three'], ['Pet', 'Five'], ['Deset', 'Ten'], ['Imam dva brata', 'I have two brothers'], ['Koliko ti je godina?', 'How old are you?'], ['Imam dvadeset pet godina', 'I am twenty-five years old']]],
+          ['Days & Time', 'Days of the week and telling time', [['Ponedeljak', 'Monday'], ['Petak', 'Friday'], ['Nedelja', 'Sunday'], ['Danas je sreda', 'Today is Wednesday'], ['Sutra je četvrtak', 'Tomorrow is Thursday'], ['Koliko je sati?', 'What time is it?'], ['Sada je pola osam', 'It is half past seven'], ['U koliko sati?', 'At what time?']]]]],
+        ['Family & People', 'Talk about your family and describe people', [
+          ['My Family', 'Parents, siblings and children', [['Majka', 'Mother'], ['Otac', 'Father'], ['Brat', 'Brother'], ['Sestra', 'Sister'], ['Ovo je moja majka', 'This is my mother'], ['Imam brata i sestru', 'I have a brother and a sister'], ['Moji roditelji žive u Beogradu', 'My parents live in Belgrade'], ['Moj sin ima pet godina', 'My son is five years old']]],
+          ['Describing People', 'Age, looks and relationships', [['Ona je visoka', 'She is tall'], ['On je mlad', 'He is young'], ['Moj brat je stariji od mene', 'My brother is older than me'], ['Kako se zove tvoja majka?', 'What is your mother’s name?'], ['Ona ima plavu kosu', 'She has blond hair'], ['Moja sestra ima dvoje dece', 'My sister has two children'], ['On je moj najbolji prijatelj', 'He is my best friend'], ['Oni su komšije', 'They are neighbors']]]]],
+        ['Shopping & Clothes', 'Ask prices, try things on and pay', [
+          ['In the Shop', 'Prices, sizes and trying things on', [['Koliko košta ova košulja?', 'How much is this shirt?'], ['Mogu li da probam?', 'May I try it on?'], ['Gde je probna kabina?', 'Where is the fitting room?'], ['Previše je skupo', 'It is too expensive'], ['Imate li nešto jeftinije?', 'Do you have something cheaper?'], ['Treba mi veća veličina', 'I need a bigger size'], ['Uzeću ovu majicu', 'I will take this T-shirt'], ['Ovo mi je malo', 'This is too small for me']]],
+          ['Paying', 'Cards, cash and change', [['Plaćam karticom', 'I am paying by card'], ['Da li primate kartice?', 'Do you accept cards?'], ['Mogu li da platim gotovinom?', 'Can I pay in cash?'], ['Treba mi kesa', 'I need a bag'], ['Imate li kusur?', 'Do you have change?'], ['Evo vam novac', 'Here is your money'], ['Hvala, doviđenja', 'Thanks, goodbye'], ['Koliko je ukupno?', 'How much is it in total?']]]]],
+        ['Weather & Seasons', 'Describe the weather and the four seasons', [
+          ['Weather', 'Rain, sun, wind and snow', [['Kakvo je vreme?', 'What is the weather like?'], ['Danas je sunčano', 'It is sunny today'], ['Pada kiša', 'It is raining'], ['Pada sneg', 'It is snowing'], ['Duva jak vetar', 'A strong wind is blowing'], ['Napolju je hladno', 'It is cold outside'], ['Sutra će biti oblačno', 'Tomorrow it will be cloudy'], ['Ponesi kišobran', 'Take an umbrella']]],
+          ['Seasons', 'The year and what each season is like', [['Proleće', 'Spring'], ['Leto', 'Summer'], ['Jesen', 'Autumn'], ['Zima', 'Winter'], ['Leti je vruće', 'It is hot in summer'], ['Zimi pada sneg', 'It snows in winter'], ['Volim jesen', 'I love autumn'], ['Najviše volim proleće', 'I like spring the most']]]]],
+        ['Restaurant & Food', 'Reserve a table, order and explain dietary needs', [
+          ['Reserving & Ordering', 'Book a table and order a meal', [['Želim da rezervišem sto', 'I want to reserve a table'], ['Sto za dvoje, molim', 'A table for two, please'], ['Mogu li da vidim jelovnik?', 'May I see the menu?'], ['Ja ću supu', 'I will have the soup'], ['Još malo hleba, molim', 'A bit more bread, please'], ['Prijatno!', 'Enjoy your meal!'], ['Može li račun?', 'Can I have the bill?'], ['Ukusno je', 'It is tasty']]],
+          ['Dietary Needs', 'Vegetarian, allergies and spicy food', [['Vegetarijanac sam', 'I am a vegetarian (male)'], ['Vegetarijanka sam', 'I am a vegetarian (female)'], ['Bez mesa, molim', 'Without meat, please'], ['Alergičan sam na orahe', 'I am allergic to nuts (male)'], ['Alergična sam na mleko', 'I am allergic to milk (female)'], ['Ima li ovo glutena?', 'Does this contain gluten?'], ['Ne jedem svinjetinu', 'I do not eat pork'], ['Da li je ovo ljuto?', 'Is this spicy?']]]]],
+      ];
+      const MK = (lat, en) => ({ lat, cyr: toCyr(lat), en });
+      const newUnits = NU.map(([title, subtitle, lessons], ui) => {
+        const n = 26 + ui, base = CURRICULUM[ui % 3];
+        const ph = lessons.flatMap((l) => l[2].map((p) => MK(p[0], p[1])));
+        const unit = { id: 'unit-' + n, number: n, title, subtitle, accentClass: base.accentClass, badgeClass: base.badgeClass, nodeActiveClass: base.nodeActiveClass, lessons: [] };
+        lessons.forEach(([lt, desc, items], li) => {
+          const lid = 'u' + n + '-l' + (li + 1), ex = []; let k = 0;
+          items.map((p) => MK(p[0], p[1])).forEach((p, i) => {
+            const wr = []; for (let j = 1; wr.length < 3 && j <= ph.length; j++) { const q = ph[(ph.findIndex((z) => z.lat === p.lat) + j * 3) % ph.length]; if (q.lat !== p.lat && !wr.includes(q)) wr.push(q); }
+            const tip = '"' + p.lat + '" (' + p.cyr + ') = ' + p.en + '.', w = p.lat.split(' '), c = p.cyr.split(' ');
+            ex.push({ id: lid + '-e' + (++k), type: 'multiple_choice', prompt: 'What does "' + p.lat + '" (' + p.cyr + ') mean in English?', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.en, cyr: q.en, en: q.en })), correctOptionId: 'opt1', tip });
+            if (w.length > 1) {
+              const bank = w.map((t, j) => ({ id: 'w' + (j + 1), lat: t, cyr: c[j] }));
+              wr.slice(0, 2).forEach((q) => { const t = q.lat.split(' ')[0].toLowerCase(); if (!bank.some((b) => b.lat.toLowerCase() === t)) bank.push({ id: 'w' + (bank.length + 1), lat: t, cyr: toCyr(t) }); });
+              ex.push({ id: lid + '-e' + (++k), type: 'word_bank', prompt: 'Translate to Serbian: "' + p.en + '"', direction: 'en_to_sr', targetSerbian: { ...p, hint: '' }, bank, correctSequence: w.map((t, j) => 'w' + (j + 1)), tip });
+            } else {
+              ex.push({ id: lid + '-e' + (++k), type: 'multiple_choice', prompt: 'How do you say "' + p.en + '" in Serbian?', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.lat, cyr: q.cyr, en: '' })), correctOptionId: 'opt1', tip });
+            }
+            if (i % 4 === 0) ex.push({ id: lid + '-e' + (++k), type: 'script_recognition', prompt: 'Which Latinica phrase matches this Ćirilica form?', displayMode: 'cyr_to_lat', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.lat, cyr: q.cyr })), correctOptionId: 'opt1', tip });
+          });
+          unit.lessons.push({ id: lid, title: lt, description: desc, xpReward: 25, exercises: ex });
+        });
+        return unit;
+      });
+      CURRICULUM.splice(3, 0, ...newUnits);
+      // ---- Expansion: more vocabulary per unit + richer drills for every lesson ----
+      const XTRA = {
+        4: 'Veliki grad|A big city;Nove knjige|New books;Ovo je moj prijatelj|This is my friend;Dva stola|Two tables;Tri kuće|Three houses;Pet knjiga|Five books',
+        5: 'Ti radiš|You work;Mi pričamo srpski|We speak Serbian;Čitam knjigu|I am reading a book;Pijem vodu|I drink water;Oni žive u Nišu|They live in Niš;Šta radiš?|What are you doing?',
+        6: 'Volim te|I love you;Kupujem hleb i mleko|I am buying bread and milk;Gledam film|I am watching a movie;Slušam muziku|I am listening to music;Znam tvog brata|I know your brother;Imam ključ|I have a key',
+        7: 'Nema problema|No problem;Dolazim iz Srbije|I come from Serbia;Pet kilograma jabuka|Five kilos of apples;Pola litra vode|Half a liter of water;Mnogo ljudi|Many people;Nekoliko dana|A few days',
+        8: 'Živim u Beogradu|I live in Belgrade;Idem u Beograd|I am going to Belgrade;Telefon je na stolu|The phone is on the table;Stavljam telefon na sto|I am putting the phone on the table;Pričamo o filmu|We are talking about the film;Mislim na tebe|I am thinking of you',
+        9: 'Dajem mami poklon|I am giving Mom a gift;Pišem ti poruku|I am writing you a message;Pomažem bratu|I am helping my brother;Idem sa sestrom|I am going with my sister;Pijem kafu sa mlekom|I drink coffee with milk;Pišem olovkom|I write with a pencil',
+        10: 'Crvena jabuka|A red apple;Dobra ideja|A good idea;Dvadeset godina|Twenty years;Sto dinara|One hundred dinars;Ujutru pijem kafu|I drink coffee in the morning;Treći sprat|The third floor',
+        11: 'Juče sam radio|Yesterday I worked (male);Juče sam radila|Yesterday I worked (female);Jesi li jeo?|Have you eaten? (to a man);Gledali smo film|We watched a film;Šta si rekao?|What did you say? (to a man);Bila je kod kuće|She was at home',
+        12: 'Putovaću u Beograd|I will travel to Belgrade;Šta ćeš raditi?|What will you do?;Neće doći|He will not come;Videćemo se|We will see each other;Biću kod kuće|I will be at home;Kupiću kartu|I will buy a ticket',
+        13: 'Dao sam mu ga|I gave it to him;Kupio sam joj cveće|I bought her flowers;Moj telefon je ovde|My phone is here;Naš stan je mali|Our apartment is small;Vidim te|I see you;Pokaži mi ga|Show it to me',
+        14: 'Pročitaću knjigu|I will finish reading the book;Idem pešice|I go on foot;Putujem avionom|I travel by plane;Svaki dan trčim|I run every day;Odlazim u pet|I leave at five;Vraćam se sutra|I return tomorrow',
+        15: 'Ovo je bolje|This is better;Ona je viša od mene|She is taller than me;Voz je brži|The train is faster;Sporije, molim|Slower, please;Beograd je veći od Niša|Belgrade is bigger than Niš;Što više, to bolje|The more the better',
+        16: 'Mogu da pomognem|I can help;Moram da idem|I have to go;Želim da naučim srpski|I want to learn Serbian;Hteo bih kafu|I would like a coffee;Trebalo bi da spavaš|You should sleep;Smem li da uđem?|May I come in?',
+        17: 'Ne znam ko je to|I do not know who that is;Mislim da je tačno|I think it is right;Zato što je rano|Because it is early;Ili čaj ili kafa|Either tea or coffee;Dok čekam, čitam|While I wait, I read;Ali nije skupo|But it is not expensive',
+        18: 'Kako se piše?|How is it written?;Gde se može kupiti karta?|Where can one buy a ticket?;Osećam se dobro|I feel good;Sastajemo se u pet|We meet at five;Žurim se|I am in a hurry;Brijem se ujutru|I shave in the morning',
+        19: 'Imam temperaturu|I have a fever;Boli me stomak|My stomach hurts;Treba mi lekar|I need a doctor;Želim da zakažem termin|I want to book an appointment;Izvinite, kasnim|Sorry, I am late;Hvala na strpljenju|Thank you for your patience',
+        20: 'Slažem se|I agree;Ne slažem se|I disagree;Prvo smo večerali|First we had dinner;Posle toga smo šetali|After that we went for a walk;Šta misliš o tome?|What do you think about it?;Bilo je zabavno|It was fun',
+        21: 'Ako budeš gladan, jedi|If you are hungry, eat;Kad dođem, javiću ti|When I come, I will tell you;Javi mi kad stigneš|Let me know when you arrive;Kad budeš spreman, kreni|When you are ready, set off;Pozovi me ako ti treba pomoć|Call me if you need help;Čim čujem, javiću se|As soon as I hear, I will get in touch',
+        22: 'Ovo je Petrova knjiga|This is Petar’s book;Ovo je Jovanin telefon|This is Jovana’s phone;Tatin auto je nov|Dad’s car is new;Mamina torba|Mom’s bag;Troje dece se igra|Three children are playing;Četvoro nas je|There are four of us',
+        23: 'Prestao sam da pušim|I stopped smoking;Nastavi da radiš|Keep working;Dođi ovamo|Come here;Sedi, molim te|Sit down, please;Nemoj da kasniš|Do not be late;Ne zaboravi|Do not forget',
+        24: 'Majko, dođi|Mother, come;Gospodine, izvinite|Sir, excuse me;Petre, gde si?|Petar, where are you?;Držim ga u ruci|I am holding it in my hand;Pričam o majci|I am talking about my mother;Seko, dođi|Sis, come here',
+        25: 'Halo, ko je?|Hello, who is it?;Zovem iz hotela|I am calling from the hotel;Ostavite poruku|Leave a message;Zvaću vas kasnije|I will call you later;Linija je zauzeta|The line is busy;Račun je plaćen|The bill is paid',
+      };
+      const okTok = (t) => /^[\p{L}]+$/u.test(t);
+      CURRICULUM.forEach((u) => {
+        const pool = [], add = (s, own) => { if (s && s.lat && s.en && !/_|\.\.\./.test(s.lat) && s.cyr && !pool.some((q) => q.lat === s.lat)) pool.push({ lat: s.lat, cyr: s.cyr, en: s.en }); };
+        u.lessons.forEach((l) => l.exercises.forEach((e) => add(sr(e))));
+        const xs = (XTRA[u.id.replace('unit-', '')] || '').split(';').filter(Boolean).map((z) => z.split('|')).map(([a, b]) => ({ lat: a, cyr: toCyr(a), en: b }));
+        xs.forEach((p) => { if (!pool.some((q) => q.lat === p.lat)) pool.push(p); });
+        const ST = [3, 5, 7].find((x) => pool.length % x !== 0) || 1;
+        const toks = pool.flatMap((p) => p.lat.split(' ').map((t, i) => ({ t: t.toLowerCase(), c: p.cyr.split(' ')[i] }))).filter((z) => okTok(z.t) && z.t.length >= 4);
+        u.lessons.forEach((l, li) => {
+          const mine = [], have = new Set(l.exercises.map((e) => e.prompt));
+          l.exercises.forEach((e) => { const s = sr(e); if (s.lat && s.en && s.cyr && !/_|\.\.\./.test(s.lat) && !mine.some((q) => q.lat === s.lat)) mine.push({ lat: s.lat, cyr: s.cyr, en: s.en }); });
+          xs.forEach((p, i) => { if (i % u.lessons.length === li && !mine.some((q) => q.lat === p.lat)) mine.push(p); });
+          const wrongs = (p, n) => { const o = []; for (let j = 1; o.length < n && j <= pool.length; j++) { const q = pool[(pool.findIndex((z) => z.lat === p.lat) + j * ST) % pool.length]; if (q.lat !== p.lat && q.en !== p.en && !o.some((z) => z.en === q.en)) o.push(q); } return o; };
+          const R = [[], [], [], [], []];
+          mine.forEach((p) => {
+            const wr = wrongs(p, 3), w = p.lat.split(' '), c = p.cyr.split(' '), tip = '"' + p.lat + '" (' + p.cyr + ') = ' + p.en + '.';
+            if (wr.length < 3) return;
+            R[0].push({ type: 'multiple_choice', prompt: 'What does "' + p.lat + '" (' + p.cyr + ') mean in English?', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.en, cyr: q.en, en: q.en })), correctOptionId: 'opt1', tip });
+            if (w.length > 1 && w.length <= 8 && w.length === c.length) {
+              const bank = w.map((t, j) => ({ id: 'w' + (j + 1), lat: t, cyr: c[j] }));
+              wr.slice(0, 2).forEach((q) => { const t = q.lat.split(' ')[0].toLowerCase(); if (!bank.some((b) => b.lat.toLowerCase() === t)) bank.push({ id: 'w' + (bank.length + 1), lat: t, cyr: toCyr(t) }); });
+              R[1].push({ type: 'word_bank', prompt: 'Translate to Serbian: "' + p.en + '"', direction: 'en_to_sr', targetSerbian: { ...p, hint: '' }, bank, correctSequence: w.map((t, j) => 'w' + (j + 1)), tip });
+            }
+            R[2].push({ type: 'multiple_choice', prompt: 'How do you say "' + p.en + '" in Serbian?', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.lat, cyr: q.cyr, en: '' })), correctOptionId: 'opt1', tip });
+            const idx = w.findIndex((t, j) => okTok(t) && t.length >= 4 && j > 0) >= 0 ? w.findIndex((t, j) => okTok(t) && t.length >= 4 && j > 0) : w.findIndex((t) => okTok(t) && t.length >= 4);
+            if (w.length > 1 && idx >= 0 && w.length === c.length) {
+              const ans = w[idx], ds = []; for (let j = 0; ds.length < 2 && j < toks.length; j++) { const z = toks[(idx * 7 + j * 5 + w.length) % toks.length]; if (z.t !== ans.toLowerCase() && !w.some((t) => t.toLowerCase() === z.t) && !ds.some((d) => d.t === z.t)) ds.push(z); }
+              if (ds.length === 2) R[3].push({ type: 'fill_in_blank', prompt: 'Fill in the missing word: "' + p.en + '"', serbian: { ...p, hint: '' }, blankBefore: { lat: w.slice(0, idx).join(' '), cyr: c.slice(0, idx).join(' ') }, blankAfter: { lat: w.slice(idx + 1).join(' '), cyr: c.slice(idx + 1).join(' ') }, options: [{ id: 'f1', lat: ans, cyr: c[idx] }, ...ds.map((d, j) => ({ id: 'f' + (j + 2), lat: d.t, cyr: d.c }))], correctOptionId: 'f1', tip });
+            }
+            R[4].push({ type: 'script_recognition', prompt: 'Which Latinica phrase matches this Ćirilica form?', displayMode: 'cyr_to_lat', serbian: { ...p, hint: '' }, options: [p, ...wr].map((q, j) => ({ id: 'opt' + (j + 1), lat: q.lat, cyr: q.cyr })), correctOptionId: 'opt1', tip });
+          });
+          let n = 0; const add2 = [];
+          for (let r = 0; r < 5; r++) R[r].forEach((e) => { if (!have.has(e.prompt)) { have.add(e.prompt); add2.push(e); } });
+          const room = Math.max(0, 28 - l.exercises.length);
+          add2.slice(0, room).forEach((e) => { e.id = l.id + '-x' + (++n); l.exercises.push(e); });
+        });
+      });
+
+      CURRICULUM.forEach((u, i) => { u.number = i + 1; });
+    })();
+
+    /**
+     * =========================================================================
      * 2. APPLICATION STATE & HELPERS
      * -------------------------------------------------------------------------
      * scriptMode: 'both' | 'lat' | 'cyr'
