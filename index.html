@@ -3207,25 +3207,83 @@
           className={`shrink-0 ${className}`}
           aria-hidden="true"
         >
-          <ellipse cx="40" cy="44" rx="24" ry="26" fill="#58CC02" />
-          <ellipse cx="43" cy="48" rx="15" ry="17" fill="#9CE659" />
-          <circle cx="32" cy="34" r="7.5" fill="#FFFFFF" />
-          <circle cx="48" cy="34" r="7.5" fill="#FFFFFF" />
-          <circle cx="33.5" cy="34" r="3.8" fill="#2B2B2B" />
-          <circle cx="49.5" cy="34" r="3.8" fill="#2B2B2B" />
-          <circle cx="34.8" cy="32.5" r="1.4" fill="#FFFFFF" />
-          <circle cx="50.8" cy="32.5" r="1.4" fill="#FFFFFF" />
-          <path d="M35 42C35 40 45 40 45 42L40 50L35 42Z" fill="#FF9600" />
+          {/* Coiled Green Snake Body & Tail */}
+          <path
+            d="M28 54C16 54 14 68 28 70C42 72 56 70 63 62C68 56 64 47 56 47"
+            stroke="#58CC02"
+            strokeWidth="11"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M28 54C16 54 14 68 28 70C42 72 56 70 63 62C68 56 64 47 56 47"
+            stroke="#8CE043"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Little Belly Spots Along Coil */}
+          <circle cx="23" cy="64" r="2.2" fill="#D7FFB8" />
+          <circle cx="38" cy="70.5" r="2.2" fill="#D7FFB8" />
+          <circle cx="54" cy="68" r="2.2" fill="#D7FFB8" />
+
+          {/* Rising Snake Neck */}
+          <path
+            d="M40 54C40 44 39 39 39 34"
+            stroke="#58CC02"
+            strokeWidth="14"
+            strokeLinecap="round"
+          />
+
+          {/* Serbian Tricolor Collar Ribbon */}
+          <rect x="30" y="45" width="20" height="2.8" rx="1.4" fill="#FF4B4B" />
+          <rect x="30" y="47.8" width="20" height="2.8" rx="1.4" fill="#FFFFFF" />
+          <rect x="30" y="50.6" width="20" height="2.8" rx="1.4" fill="#1CB0F6" />
+
+          {/* Cute Green Snake Head */}
+          <ellipse cx="40" cy="27" rx="18" ry="14.5" fill="#58CC02" />
+          <ellipse cx="40" cy="32.5" rx="13.5" ry="7.5" fill="#78D926" />
+
+          {/* Tiny Nostrils */}
+          <circle cx="35.5" cy="28.5" r="1.5" fill="#368000" />
+          <circle cx="44.5" cy="28.5" r="1.5" fill="#368000" />
+
+          {/* Big Sparkly Eyes */}
           {mood === 'happy' ? (
-            <path d="M36 51.5C38 54 42 54 44 51.5" stroke="#2B2B2B" strokeWidth="2.4" strokeLinecap="round" />
+            <>
+              <circle cx="32.5" cy="22.5" r="5.5" fill="#FFFFFF" />
+              <circle cx="47.5" cy="22.5" r="5.5" fill="#FFFFFF" />
+              <circle cx="33.2" cy="23" r="3.4" fill="#23272F" />
+              <circle cx="48.2" cy="23" r="3.4" fill="#23272F" />
+              <circle cx="34.5" cy="21.2" r="1.5" fill="#FFFFFF" />
+              <circle cx="49.5" cy="21.2" r="1.5" fill="#FFFFFF" />
+            </>
           ) : (
-            <circle cx="40" cy="52" r="2.2" fill="#2B2B2B" />
+            <>
+              <path d="M28.5 23C30.2 20.5 34.8 20.5 36.5 23" stroke="#23272F" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M43.5 23C45.2 20.5 49.8 20.5 51.5 23" stroke="#23272F" strokeWidth="2.4" strokeLinecap="round" />
+            </>
           )}
-          <rect x="22" y="59" width="36" height="4.5" rx="2.2" fill="#FF4B4B" />
-          <rect x="22" y="63.5" width="36" height="4.5" rx="2.2" fill="#FFFFFF" stroke="#E5E5E5" strokeWidth="0.6" />
-          <rect x="22" y="68" width="36" height="4.5" rx="2.2" fill="#1CB0F6" />
-          <ellipse cx="27" cy="73" rx="6" ry="3.5" fill="#FF9600" />
-          <ellipse cx="53" cy="73" rx="6" ry="3.5" fill="#FF9600" />
+
+          {/* Rosy Cheeks */}
+          <ellipse cx="26.5" cy="29.5" rx="3.5" ry="2" fill="#FF7B9C" opacity="0.65" />
+          <ellipse cx="53.5" cy="29.5" rx="3.5" ry="2" fill="#FF7B9C" opacity="0.65" />
+
+          {/* Cute Smile & Little Forked Tongue */}
+          <path
+            d="M32.5 32.5C36.5 36.2 43.5 36.2 47.5 32.5"
+            stroke="#23272F"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M40 35.8V41M40 41L37.5 43.5M40 41L42.5 43.5"
+            stroke="#FF4B4B"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     }
@@ -5215,7 +5273,7 @@
 
           <div className="max-w-7xl w-full mx-auto flex-1 flex flex-col md:flex-row">
             {/* LEFT DESKTOP SIDEBAR RAIL */}
-            <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 border-r-2 border-[#E5E5E5] bg-white flex-col justify-between p-4 sticky top-0 h-screen">
+            <aside className="hidden md:flex md:w-60 lg:w-64 shrink-0 border-r-2 border-[#E5E5E5] bg-white flex-col justify-between p-4 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
               <div className="space-y-6">
                 <div className="flex items-center gap-3 px-2 pt-1">
                   <ZdravoMascot size={46} mood="happy" />
@@ -5312,8 +5370,8 @@
             </header>
 
             {/* CENTER COLUMN: SKILL TREE / PRACTICE / ALPHABET */}
-            <main className="flex-1 min-w-0 px-4 sm:px-6 py-6 pb-24 md:pb-10">
-              <div className="max-w-2xl mx-auto">
+            <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10">
+              <div className="max-w-3xl mx-auto">
                 {activeNav === 'learn' && (
                   <div className="space-y-6">
                     <div className="md:hidden flex items-center justify-between gap-2 bg-[#F7F7F7] border-2 border-[#E5E5E5] rounded-2xl p-2">
@@ -5377,26 +5435,25 @@
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1" role="tablist" aria-label="Filter units by CEFR level">
-                        {LEVEL_PILLS.map((pill) => {
-                          const active = appState.levelFilter === pill.key;
-                          return (
-                            <button
-                              key={pill.key}
-                              type="button"
-                              role="tab"
-                              aria-selected={active}
-                              onClick={() => setLevelFilter(pill.key)}
-                              className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-2xl border-2 text-xs sm:text-sm font-black transition ${
-                                active
-                                  ? 'bg-duoBlue border-duoBlueDark text-white'
-                                  : 'bg-white border-[#E5E5E5] text-slate-600 hover:bg-[#F7F7F7]'
-                              }`}
-                            >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          htmlFor="cefr-level-filter"
+                          className="text-xs font-black uppercase tracking-wider text-slate-500"
+                        >
+                          Level Filter
+                        </label>
+                        <select
+                          id="cefr-level-filter"
+                          value={appState.levelFilter}
+                          onChange={(e) => setLevelFilter(e.target.value)}
+                          className="px-3.5 py-2 rounded-2xl border-2 border-[#E5E5E5] bg-white text-xs sm:text-sm font-black text-[#3C3C3C] focus:border-duoBlue focus:outline-none"
+                        >
+                          {LEVEL_PILLS.map((pill) => (
+                            <option key={pill.key} value={pill.key}>
                               {pill.label}
-                            </button>
-                          );
-                        })}
+                            </option>
+                          ))}
+                        </select>
                       </div>
 
                       {completedUnitCount > 0 && (
@@ -5863,7 +5920,7 @@
             </main>
 
             {/* RIGHT SIDEBAR: STATS, SCRIPT SWITCHER, DAILY QUESTS & UNLOCK ALL */}
-            <aside className="hidden lg:block lg:w-80 xl:w-96 shrink-0 p-6 space-y-5 sticky top-0 h-screen overflow-y-auto">
+            <aside className="hidden lg:flex lg:flex-col lg:w-80 xl:w-[22rem] shrink-0 border-l-2 border-[#E5E5E5] bg-white p-5 xl:p-6 space-y-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
               <div className="flex items-center justify-between gap-1.5 px-1">
                 <button
                   type="button"
